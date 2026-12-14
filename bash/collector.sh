@@ -3,11 +3,11 @@
 # ==============================================================================
 # 1. INSTALLATION AND UPDATING OF DEPENDENCIES
 # ==============================================================================
-echo "Atualizando repositórios e instalando dependências..."
+echo "Updating repositories and installing dependencies..."
 sudo apt update
 sudo apt install -y jq curl smartmontools lm-sensors pciutils dmidecode
 
-echo "Coletando informações do computador..."
+echo "Collecting information from the computer..."
 
 # ==============================================================================
 # 2. COMPUTER INFORMATION (Business Name Handling)
@@ -18,11 +18,9 @@ product_family=$(sudo dmidecode -s system-family 2>/dev/null | xargs)
 product_version=$(sudo dmidecode -s system-version 2>/dev/null | xargs)
 serial=$(sudo dmidecode -s system-serial-number 2>/dev/null | xargs)
 
-# Tenta capturar do /sys caso o dmidecode retorne 'Not Specified'
 [ -z "$product_family" ] || [ "$product_family" == "Not Specified" ] && product_family=$(cat /sys/class/dmi/id/product_family 2>/dev/null | xargs)
 [ -z "$product_version" ] || [ "$product_version" == "Not Specified" ] && product_version=$(cat /sys/class/dmi/id/product_version 2>/dev/null | xargs)
 
-# Lógica para priorizar o nome comercial (ex: ThinkPad L14 Gen 2) e incluir o número do modelo
 if [ -n "$product_family" ] && [ "$product_family" != "Not Specified" ]; then
     model="$product_family ($product_name)"
 elif [ -n "$product_version" ] && [ "$product_version" != "Not Specified" ] && [[ "$product_version" =~ ThinkPad|Lenovo ]]; then
@@ -39,7 +37,6 @@ cpu_arch=$(lscpu | grep "Architecture" | cut -d ':' -f 2 | xargs)
 cpu_cores=$(lscpu | grep "^Core(s) per socket:" | cut -d ':' -f 2 | xargs)
 cpu_threads=$(lscpu | grep "^CPU(s):" | cut -d ':' -f 2 | xargs)
 
-# Leitura da temperatura ajustada para o formato do sensors (Package id 0: +XX.X°C)
 cpu_temp=$(sensors 2>/dev/null | grep -i "Package id 0" | awk '{print $4}' | tr -d '+°C' | cut -d'.' -f1)
 
 [[ ! "$cpu_cores" =~ ^[0-9]+$ ]] && cpu_cores="null"
@@ -64,7 +61,6 @@ gpu_model=$(lspci | grep -Ei "vga|3d|display" | cut -d ':' -f 3 | xargs)
 # ==============================================================================
 # 6. STORAGE INFORMATION (SMART)
 # ==============================================================================
-# Ignora o pendrive do Ubuntu Live e seleciona o primeiro disco interno disponível.
 target_disk=$(lsblk -d -n -o NAME,TYPE,TRAN | awk '$2 == "disk" && $3 != "usb" { print $1; exit }')
 
 if [ -n "$target_disk" ]; then
