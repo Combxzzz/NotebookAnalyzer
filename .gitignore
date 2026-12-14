@@ -1,19 +1,19 @@
-# Dados coletados localmente (podem conter números de série)
 bash/result.json
 
-# Segredos e configurações locais
+# Secrets
 .env
 .env.*
 !.env.example
+!.env.template
 
-# Sistema operacional e editores
+# OS and Editor
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
 
 # Obsidian local
-obsidian/.obsidian/
+obsidian/
 
 # Java / Spring Boot
 target/
@@ -27,12 +27,14 @@ __pycache__/
 venv/
 .pytest_cache/
 .mypy_cache/
+.ruff_cache/
+*.egg-info/
 
 # Frontend JavaScript
 node_modules/
 dist/
 coverage/
 
-# Arquivos temporários e logs
+# Temp and logs
 *.log
 *.tmp
